@@ -1,0 +1,142 @@
+<div class="dialog-container">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-info">
+      <h2 mat-dialog-title>{{ invoice.invoiceNumber }}</h2>
+      <span class="status-badge" [ngClass]="'status-' + invoice.status.toLowerCase()">
+        {{ statusLabel(invoice.status) }}
+      </span>
+    </div>
+    <button mat-icon-button (click)="dialogRef.close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <!-- Invoice Info Grid -->
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label"><mat-icon>business</mat-icon> Fornecedor</span>
+        <span class="info-value">{{ invoice.supplierName }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label"><mat-icon>badge</mat-icon> ID Fornecedor</span>
+        <span class="info-value mono">{{ invoice.supplierId }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label"><mat-icon>payments</mat-icon> Valor Total</span>
+        <span class="info-value highlight-amount">
+          {{ invoice.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </span>
+      </div>
+      <div class="info-item">
+        <span class="info-label"><mat-icon>event</mat-icon> Data de Envio</span>
+        <span class="info-value">{{ invoice.submittedDate | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label"><mat-icon>event_busy</mat-icon> Vencimento</span>
+        <span class="info-value">{{ invoice.dueDate | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label"><mat-icon>tag</mat-icon> ID da Fatura</span>
+        <span class="info-value mono">{{ invoice.invoiceId }}</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Early Payment Section -->
+    <div class="early-payment-section">
+      <h3 class="section-title">
+        <mat-icon>flash_on</mat-icon>
+        Antecipação de Pagamento
+      </h3>
+
+      <!-- Loading eligibility -->
+      <div class="eligibility-loading" *ngIf="loadingEligibility">
+        <mat-spinner diameter="28"></mat-spinner>
+        <span>Verificando elegibilidade...</span>
+      </div>
+
+      <!-- Eligibility result -->
+      <ng-container *ngIf="!loadingEligibility && eligibility">
+        <!-- Eligible -->
+        <div class="eligibility-card eligible" *ngIf="eligibility.eligible">
+          <div class="eligibility-header">
+            <mat-icon class="check-icon">check_circle</mat-icon>
+            <span>Esta fatura é elegível para antecipação!</span>
+          </div>
+          <div class="eligibility-details">
+            <div class="detail-item">
+              <span class="detail-label">Valor a receber</span>
+              <span class="detail-value green">
+                {{ eligibility.netAmount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Desconto (taxa)</span>
+              <span class="detail-value red">
+                - {{ eligibility.feeAmount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Taxa aplicada</span>
+              <span class="detail-value">{{ eligibility.fee | number:'1.2-4':'pt-BR' }}%</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Dias adiantados</span>
+              <span class="detail-value">{{ eligibility.daysAhead }} dias</span>
+            </div>
+          </div>
+
+          <!-- Confirm overlay -->
+          <div class="confirm-box" *ngIf="showConfirm">
+            <mat-icon>help_outline</mat-icon>
+            <p>Confirmar antecipação?<br>
+              <strong>Você receberá
+                {{ eligibility.netAmount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </strong> hoje.
+            </p>
+            <div class="confirm-actions">
+              <button mat-stroked-button (click)="cancelConfirm()">Cancelar</button>
+              <button mat-flat-button color="primary" (click)="submitRequest()">
+                <mat-icon>check</mat-icon> Confirmar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Not eligible -->
+        <div class="eligibility-card not-eligible" *ngIf="!eligibility.eligible">
+          <div class="eligibility-header">
+            <mat-icon class="warn-icon">info</mat-icon>
+            <span>Não elegível para antecipação</span>
+          </div>
+          <p class="reason-text">{{ eligibility.reason }}</p>
+          <div class="eligibility-details" *ngIf="eligibility.daysAhead !== null">
+            <div class="detail-item">
+              <span class="detail-label">Dias até vencimento</span>
+              <span class="detail-value">{{ eligibility.daysAhead }} dias</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="dialogRef.close()">Fechar</button>
+    <button
+      mat-flat-button
+      color="primary"
+      *ngIf="eligibility?.eligible && !showConfirm"
+      [disabled]="requestingPayment"
+      (click)="confirmRequest()"
+    >
+      <mat-spinner diameter="18" *ngIf="requestingPayment"></mat-spinner>
+      <mat-icon *ngIf="!requestingPayment">flash_on</mat-icon>
+      {{ requestingPayment ? 'Processando...' : 'Solicitar Antecipação' }}
+    </button>
+  </mat-dialog-actions>
+</div>

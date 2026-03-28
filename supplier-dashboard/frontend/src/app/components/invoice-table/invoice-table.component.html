@@ -1,0 +1,98 @@
+<div class="table-wrapper">
+  <!-- Filters -->
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Buscar fatura ou fornecedor</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Ex: INV-001 ou Tech Solutions">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="status-filter">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+        <mat-option value="">Todos</mat-option>
+        <mat-option value="Pending">Pendente</mat-option>
+        <mat-option value="Approved">Aprovada</mat-option>
+        <mat-option value="Funded">Financiada</mat-option>
+        <mat-option value="Rejected">Rejeitada</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <span class="results-count">{{ filteredInvoices.length }} fatura(s)</span>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <span>Carregando faturas...</span>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && filteredInvoices.length === 0">
+    <mat-icon>inbox</mat-icon>
+    <h3>Nenhuma fatura encontrada</h3>
+    <p>Tente ajustar os filtros de busca.</p>
+  </div>
+
+  <!-- Table -->
+  <div class="mat-elevation-z2 table-container" *ngIf="!loading && filteredInvoices.length > 0">
+    <table mat-table [dataSource]="filteredInvoices">
+
+      <ng-container matColumnDef="invoiceNumber">
+        <th mat-header-cell *matHeaderCellDef>Número</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="invoice-number">{{ row.invoiceNumber }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="supplierName">
+        <th mat-header-cell *matHeaderCellDef>Fornecedor</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="supplier-cell">
+            <span class="supplier-name">{{ row.supplierName }}</span>
+            <span class="supplier-id">{{ row.supplierId }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef>Valor</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="amount">{{ row.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="dueDate">
+        <th mat-header-cell *matHeaderCellDef>Vencimento</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="due-date" [class.overdue]="isOverdue(row)">
+            <mat-icon *ngIf="isOverdue(row)" class="overdue-icon">warning</mat-icon>
+            {{ row.dueDate | date:'dd/MM/yyyy' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="status-badge" [ngClass]="'status-' + row.status.toLowerCase()">
+            {{ statusLabel(row.status) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-stroked-button color="primary" (click)="viewDetail.emit(row)" class="detail-btn">
+            <mat-icon>visibility</mat-icon>
+            Detalhes
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+    </table>
+  </div>
+</div>

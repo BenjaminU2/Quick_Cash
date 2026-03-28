@@ -1,0 +1,67 @@
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <span>S</span>
+      </div>
+      <div class="logo-text">
+        <span class="logo-main">SupplierPay</span>
+        <span class="logo-sub">Portal do Fornecedor</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a class="nav-item active">
+        <span class="nav-icon">📄</span>
+        <span>Faturas</span>
+      </a>
+      <a class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Relatórios</span>
+      </a>
+      <a class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span>Configurações</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">T</div>
+      <div class="user-info">
+        <span class="user-name">Tech Solutions</span>
+        <span class="user-id">{{ supplierId }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <!-- Top bar -->
+    <header class="top-bar">
+      <div class="page-title">
+        <h1>Minhas Faturas</h1>
+        <p>Gerencie e antecipe seus recebimentos</p>
+      </div>
+      <button class="refresh-btn" (click)="loadInvoices()" [disabled]="loading">
+        <span>↻</span> Atualizar
+      </button>
+    </header>
+
+    <!-- Error state -->
+    <div class="error-banner" *ngIf="error">
+      <span>⚠️ {{ error }}</span>
+      <button (click)="loadInvoices()">Tentar novamente</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <app-summary-cards [invoices]="invoices"></app-summary-cards>
+
+    <!-- Invoice Table -->
+    <app-invoice-table
+      [invoices]="invoices"
+      [loading]="loading"
+      (viewDetail)="openDetail($event)"
+    ></app-invoice-table>
+  </main>
+</div>
