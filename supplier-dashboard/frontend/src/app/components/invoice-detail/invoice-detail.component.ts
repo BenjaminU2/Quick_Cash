@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { InvoiceService } from '../../services/invoice.service';
 import { EarlyPaymentEligibility, Invoice } from '../../models/invoice.model';
 
@@ -18,7 +18,7 @@ export interface DialogData {
   standalone: true,
   imports: [
     CommonModule, MatDialogModule, MatButtonModule,
-    MatIconModule, MatDividerModule, MatProgressSpinnerModule, MatSnackBarModule,
+    MatIconModule, MatDividerModule, MatProgressSpinnerModule,
   ],
   templateUrl: './invoice-detail.component.html',
   styleUrls: ['./invoice-detail.component.scss'],
@@ -27,8 +27,12 @@ export class InvoiceDetailComponent implements OnInit {
   invoice: Invoice;
   eligibility: EarlyPaymentEligibility | null = null;
   loadingEligibility = true;
+  eligibilityError = false;
   requestingPayment = false;
   showConfirm = false;
+  requestSuccess = false;
+  successMessage = '';
+  errorMessage = '';
 
   constructor(
     public dialogRef: MatDialogRef<InvoiceDetailComponent>,
@@ -40,13 +44,22 @@ export class InvoiceDetailComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loadingEligibility = true;
+    this.eligibilityError = false;
+
     this.invoiceService.checkEligibility(this.invoice.invoiceId).subscribe({
       next: (eligibility) => {
-        this.eligibility = eligibility;
-        this.loadingEligibility = false;
+        setTimeout(() => {
+          this.eligibility = eligibility;
+          this.loadingEligibility = false;
+        });
       },
-      error: () => {
-        this.loadingEligibility = false;
+      error: (err) => {
+        setTimeout(() => {
+          this.loadingEligibility = false;
+          this.eligibilityError = true;
+          console.error('Erro ao verificar elegibilidade:', err);
+        });
       },
     });
   }
@@ -66,23 +79,28 @@ export class InvoiceDetailComponent implements OnInit {
       next: (res) => {
         this.requestingPayment = false;
         if (res.success) {
-          this.invoice = res.data;
+          this.invoice = { ...res.data };
           if (this.eligibility) this.eligibility.eligible = false;
-          this.snackBar.open('✅ ' + res.message, 'Fechar', {
-            duration: 5000,
-            panelClass: 'snack-success',
-          });
-          this.dialogRef.close({ refreshNeeded: true });
+          this.requestSuccess = true;
+          this.successMessage = res.message;
         } else {
-          this.snackBar.open('❌ ' + res.message, 'Fechar', { duration: 4000 });
+          this.errorMessage = res.message;
         }
       },
       error: (err) => {
         this.requestingPayment = false;
-        const msg = err?.error?.message || 'Erro ao solicitar antecipação.';
-        this.snackBar.open('❌ ' + msg, 'Fechar', { duration: 4000 });
+        this.errorMessage = err?.error?.message || 'Erro ao solicitar antecipação. Tente novamente.';
       },
     });
+  }
+
+  retryEligibility() {
+    this.eligibilityError = false;
+    this.ngOnInit();
+  }
+
+  closeAndRefresh() {
+    this.dialogRef.close({ refreshNeeded: true });
   }
 
   statusLabel(status: string): string {

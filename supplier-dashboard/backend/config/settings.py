@@ -19,7 +19,6 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -33,13 +32,12 @@ DATABASES = {
 
 CORS_ALLOW_ALL_ORIGINS = True
 
-CORS_ALLOW_METHODS = [
-    'DELETE', 'GET', 'OPTIONS', 'PATCH', 'POST', 'PUT',
-]
-
+# CORREÇÃO: permitir os headers que o interceptor envia
 CORS_ALLOW_HEADERS = [
-    'accept', 'authorization', 'content-type',
-    'origin', 'x-requested-with', 'x-supplier-id',
+    'accept',
+    'authorization',
+    'content-type',
+    'x-supplier-id',
 ]
 
 REST_FRAMEWORK = {

@@ -2,10 +2,10 @@ import {
   _getAnimationsState
 } from "./chunk-6UXBXH4Z.js";
 import "./chunk-N4DOILP3.js";
-import "./chunk-65EHCD7P.js";
 import {
   BidiModule
 } from "./chunk-6ZYR6G2G.js";
+import "./chunk-65EHCD7P.js";
 import {
   NgTemplateOutlet
 } from "./chunk-JC7PSHIJ.js";

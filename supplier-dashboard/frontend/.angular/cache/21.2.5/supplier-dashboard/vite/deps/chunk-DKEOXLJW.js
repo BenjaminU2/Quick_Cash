@@ -5,10 +5,10 @@ import {
   MatLabel,
   MatPrefix,
   MatSuffix
-} from "./chunk-Q4TRQT5C.js";
+} from "./chunk-JF4Z6UOO.js";
 import {
   ObserversModule
-} from "./chunk-4IYV7ZKA.js";
+} from "./chunk-GZCV5S6J.js";
 import {
   BidiModule
 } from "./chunk-6ZYR6G2G.js";
@@ -46,4 +46,4 @@ var MatFormFieldModule = class _MatFormFieldModule {
 export {
   MatFormFieldModule
 };
-//# sourceMappingURL=chunk-T65G7DX5.js.map
+//# sourceMappingURL=chunk-DKEOXLJW.js.map

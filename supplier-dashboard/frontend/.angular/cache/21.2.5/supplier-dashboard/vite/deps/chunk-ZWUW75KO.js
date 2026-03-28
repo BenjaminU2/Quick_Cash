@@ -2,12 +2,12 @@ import {
   _CdkPrivateStyleLoader
 } from "./chunk-5L4DC5ZJ.js";
 import {
+  Platform
+} from "./chunk-65EHCD7P.js";
+import {
   coerceElement,
   coerceNumberProperty
 } from "./chunk-SQNVF3ZG.js";
-import {
-  Platform
-} from "./chunk-65EHCD7P.js";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -463,4 +463,4 @@ export {
   CdkTextareaAutosize,
   TextFieldModule
 };
-//# sourceMappingURL=chunk-YMPKID3Z.js.map
+//# sourceMappingURL=chunk-ZWUW75KO.js.map

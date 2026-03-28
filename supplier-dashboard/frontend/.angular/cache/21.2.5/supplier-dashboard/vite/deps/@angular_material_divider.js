@@ -2,10 +2,10 @@ import {
   coerceBooleanProperty
 } from "./chunk-42QFQP6S.js";
 import "./chunk-N4DOILP3.js";
-import "./chunk-SQNVF3ZG.js";
 import {
   BidiModule
 } from "./chunk-6ZYR6G2G.js";
+import "./chunk-SQNVF3ZG.js";
 import {
   ChangeDetectionStrategy,
   Component,

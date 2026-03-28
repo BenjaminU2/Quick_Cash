@@ -1,4 +1,7 @@
 import {
+  BreakpointObserver
+} from "./chunk-6UXBXH4Z.js";
+import {
   _VisuallyHiddenLoader,
   _setInnerHtml
 } from "./chunk-YEML6HMJ.js";
@@ -6,18 +9,15 @@ import {
   DomSanitizer
 } from "./chunk-LMAPJNZH.js";
 import {
-  BreakpointObserver
-} from "./chunk-6UXBXH4Z.js";
-import {
   _CdkPrivateStyleLoader
 } from "./chunk-5L4DC5ZJ.js";
+import {
+  Platform
+} from "./chunk-65EHCD7P.js";
 import {
   coerceElement,
   coerceNumberProperty
 } from "./chunk-SQNVF3ZG.js";
-import {
-  Platform
-} from "./chunk-65EHCD7P.js";
 import {
   APP_ID,
   DOCUMENT,
@@ -2502,4 +2502,4 @@ export {
   AriaDescriber,
   _isTestEnvironment
 };
-//# sourceMappingURL=chunk-4IYV7ZKA.js.map
+//# sourceMappingURL=chunk-GZCV5S6J.js.map
